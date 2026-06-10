@@ -37,7 +37,8 @@ public class SecurityConfig {
                 .logoutUrl("/logout")
                 .logoutSuccessUrl("/")
                 .permitAll()
-            );
+            )
+            .csrf(csrf -> csrf.disable());  // 学习项目关闭 CSRF，避免表单提交被拦截
 
         return http.build();
     }
