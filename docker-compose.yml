@@ -40,6 +40,7 @@ services:
       DB_URL: jdbc:mysql://mysql:3306/takeaway?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
       DB_USERNAME: root
       DB_PASSWORD: wang0613
+      CACHE_TYPE: redis
       REDIS_HOST: redis
 
 volumes:

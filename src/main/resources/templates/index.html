@@ -112,12 +112,12 @@
                         </small>
                     </div>
 
-                    <div class="text-end"
-                         sec:authorize="isAuthenticated()"
-                         th:if="${#authentication.principal.id == r.userId}">
-                        <a th:href="@{'/edit/' + ${r.id}}" class="btn btn-sm btn-outline-primary">编辑</a>
-                        <a th:href="@{'/delete/' + ${r.id}}" class="btn btn-sm btn-outline-danger">删除</a>
-                    </div>
+                    <span sec:authorize="isAuthenticated()">
+                        <div class="text-end" th:if="${#authentication.principal.id == r.userId}">
+                            <a th:href="@{'/edit/' + ${r.id}}" class="btn btn-sm btn-outline-primary">编辑</a>
+                            <a th:href="@{'/delete/' + ${r.id}}" class="btn btn-sm btn-outline-danger">删除</a>
+                        </div>
+                    </span>
                 </div>
             </div>
         </div>
