@@ -2,6 +2,7 @@ package com.example.takeway_web.service;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.example.takeway_web.model.Review;
+import com.example.takeway_web.model.User;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -26,7 +27,8 @@ class ReviewServiceTest {
     @DisplayName("添加评价")
     void testAddReview() {
         userService.register("testuser", "123456");
-        testUserId = userService.login("testuser", "123456").getId();
+        User testUser = (User) userService.loadUserByUsername("testuser");
+        testUserId = testUser.getId();
 
         reviewService.addReview("测试餐厅", 5, "非常好吃！", testUserId);
 

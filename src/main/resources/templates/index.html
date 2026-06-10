@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <title>神王外卖点评系统</title>
@@ -18,15 +19,15 @@
     <div class="container">
         <a class="navbar-brand" href="/">外卖点评</a>
         <div>
-            <!-- 如果 Session 里没用户，显示登录/注册 -->
-            <span th:if="${session.user == null}">
+            <!-- 未登录显示登录/注册 -->
+            <span sec:authorize="!isAuthenticated()">
                 <a href="/login" class="btn btn-outline-primary btn-sm">登录</a>
                 <a href="/register" class="btn btn-primary btn-sm">注册</a>
             </span>
 
-            <!-- 如果登录了，显示欢迎语和退出按钮 -->
-            <span th:if="${session.user != null}">
-                欢迎你，<span class="fw-bold" th:text="${session.user.username}">用户</span>
+            <!-- 已登录显示欢迎语和退出按钮 -->
+            <span sec:authorize="isAuthenticated()">
+                欢迎你，<span class="fw-bold" th:text="${#authentication.name}">用户</span>
                 <a href="/logout" class="btn btn-outline-danger btn-sm ms-2">退出</a>
             </span>
         </div>
@@ -111,7 +112,9 @@
                         </small>
                     </div>
 
-                    <div class="text-end" th:if="${session.user != null and session.user.id == r.userId}">
+                    <div class="text-end"
+                         sec:authorize="isAuthenticated()"
+                         th:if="${#authentication.principal.id == r.userId}">
                         <a th:href="@{'/edit/' + ${r.id}}" class="btn btn-sm btn-outline-primary">编辑</a>
                         <a th:href="@{'/delete/' + ${r.id}}" class="btn btn-sm btn-outline-danger">删除</a>
                     </div>

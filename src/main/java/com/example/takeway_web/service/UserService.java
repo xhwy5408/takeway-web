@@ -4,38 +4,44 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.example.takeway_web.mapper.UserMapper;
 import com.example.takeway_web.model.User;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
-public class UserService {
+public class UserService implements UserDetailsService {
 
     @Autowired
     private UserMapper userMapper;
 
-    private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     /**
-     * 注册（密码 BCrypt 加密）
+     * Spring Security 通过此方法加载用户
+     */
+    @Override
+    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+        User user = userMapper.selectOne(
+            new LambdaQueryWrapper<User>().eq(User::getUsername, username)
+        );
+        if (user == null) {
+            throw new UsernameNotFoundException("用户不存在: " + username);
+        }
+        return user;
+    }
+
+    /**
+     * 注册
      */
     public void register(String username, String password) {
         User user = new User();
         user.setUsername(username);
-        user.setPassword(encoder.encode(password));
+        user.setPassword(passwordEncoder.encode(password));
+        user.setRole("USER");
         userMapper.insert(user);
-    }
-
-    /**
-     * 登录（BCrypt 校验）
-     */
-    public User login(String username, String rawPassword) {
-        User user = userMapper.selectOne(
-            new LambdaQueryWrapper<User>().eq(User::getUsername, username)
-        );
-        if (user != null && encoder.matches(rawPassword, user.getPassword())) {
-            return user;
-        }
-        return null;
     }
 
     /**

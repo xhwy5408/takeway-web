@@ -4,11 +4,11 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.example.takeway_web.model.Review;
 import com.example.takeway_web.model.User;
 import com.example.takeway_web.service.ReviewService;
-import jakarta.servlet.http.HttpSession;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.annotation.Validated;
@@ -62,12 +62,7 @@ public class ReviewController {
     public String add(@RequestParam @NotBlank String name,
                       @RequestParam @Min(1) @Max(5) int score,
                       @RequestParam @NotBlank String content,
-                      HttpSession session) {
-        User user = (User) session.getAttribute("user");
-        if (user == null) {
-            return "redirect:/login";
-        }
-
+                      @AuthenticationPrincipal User user) {
         reviewService.addReview(name, score, content, user.getId());
         return "redirect:/";
     }
