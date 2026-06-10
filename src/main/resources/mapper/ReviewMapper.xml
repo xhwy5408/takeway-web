@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.takeway_web.mapper.ReviewMapper">
+
+    <!-- 结果映射：Review 字段 + users 表的 username -->
+    <resultMap id="ReviewWithUser" type="com.example.takeway_web.model.Review">
+        <id property="id" column="id"/>
+        <result property="restaurantName" column="restaurant_name"/>
+        <result property="score" column="score"/>
+        <result property="content" column="content"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="userId" column="user_id"/>
+        <result property="username" column="username"/>
+    </resultMap>
+
+    <!-- 分页查询（关键字搜索 + 白名单排序） -->
+    <select id="selectPageWithUser" resultMap="ReviewWithUser">
+        SELECT r.*, u.username
+        FROM reviews r
+        LEFT JOIN users u ON r.user_id = u.id
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND r.restaurant_name LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+        </where>
+        <choose>
+            <when test="orderBy == 'scoreDesc'">ORDER BY r.score DESC</when>
+            <when test="orderBy == 'idDesc'">ORDER BY r.id DESC</when>
+            <otherwise>ORDER BY r.id ASC</otherwise>
+        </choose>
+    </select>
+
+    <!-- 单条查询（含用户名） -->
+    <select id="selectByIdWithUser" resultMap="ReviewWithUser">
+        SELECT r.*, u.username
+        FROM reviews r
+        LEFT JOIN users u ON r.user_id = u.id
+        WHERE r.id = #{id}
+    </select>
+
+</mapper>

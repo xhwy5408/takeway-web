@@ -1,5 +1,6 @@
 package com.example.takeway_web.controller;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.example.takeway_web.model.Review;
 import com.example.takeway_web.model.User;
 import com.example.takeway_web.service.ReviewService;
@@ -12,8 +13,6 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @Controller
 @Validated
@@ -28,10 +27,11 @@ public class ReviewController {
                         @RequestParam(required = false) String orderBy,
                         @RequestParam(defaultValue = "1") int page) {
 
-        List<Review> list = reviewService.searchReviews(keyword, orderBy, page);
+        IPage<Review> result = reviewService.searchReviews(keyword, orderBy, page);
 
-        model.addAttribute("reviews", list);
+        model.addAttribute("reviews", result.getRecords());
         model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", (int) Math.ceil((double) result.getTotal() / 5));
 
         return "index";
     }
