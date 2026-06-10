@@ -2,6 +2,7 @@ package com.example.takeway_web.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -18,7 +19,10 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 // 公开页面
                 .requestMatchers("/", "/login", "/register", "/css/**", "/js/**").permitAll()
-                // 需要登录
+                // API: GET 查询公开，写操作需登录
+                .requestMatchers(HttpMethod.GET, "/api/reviews/**").permitAll()
+                .requestMatchers("/api/**").authenticated()
+                // 页面写操作需登录
                 .requestMatchers("/add", "/edit/**", "/delete/**", "/update").authenticated()
                 .anyRequest().authenticated()
             )
