@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>神王外卖点评系统</title>
+    <!-- 引入 Bootstrap CSS 样式 (通过网络连接) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; }
+        .review-card { margin-bottom: 20px; transition: transform 0.2s; }
+        .review-card:hover { transform: translateY(-5px); }
+    </style>
+</head>
+<body>
+
+
+<nav class="navbar navbar-light bg-light mb-4">
+    <div class="container">
+        <a class="navbar-brand" href="/">外卖点评</a>
+        <div>
+            <!-- 如果 Session 里没用户，显示登录/注册 -->
+            <span th:if="${session.user == null}">
+                <a href="/login" class="btn btn-outline-primary btn-sm">登录</a>
+                <a href="/register" class="btn btn-primary btn-sm">注册</a>
+            </span>
+
+            <!-- 如果登录了，显示欢迎语和退出按钮 -->
+            <span th:if="${session.user != null}">
+                欢迎你，<span class="fw-bold" th:text="${session.user.username}">用户</span>
+                <a href="/logout" class="btn btn-outline-danger btn-sm ms-2">退出</a>
+            </span>
+        </div>
+    </div>
+</nav>
+
+
+
+<div class="container mt-5">
+    <h1 class="text-center mb-4">⭐ 神王外卖点评系统</h1>
+
+
+    <!-- 1. 表单部分：用于提交点评 -->
+    <div class="card shadow-sm mb-5">
+        <div class="card-body">
+            <h5 class="card-title">写下你的点评</h5>
+            <form action="/add" method="post" class="row g-3">
+                <div class="col-md-5">
+                    <input type="text" name="name" class="form-control" placeholder="餐厅名字" required>
+                </div>
+                <div class="col-md-2">
+                    <select name="score" class="form-select">
+                        <option value="5">5星 (极好)</option>
+                        <option value="4">4星 (不错)</option>
+                        <option value="3">3星 (一般)</option>
+                        <option value="2">2星 (较差)</option>
+                        <option value="1">1星 (难吃)</option>
+                    </select>
+                </div>
+                <div class="col-md-5">
+                    <input type="text" name="content" class="form-control" placeholder="评价内容..." required>
+                </div>
+                <div class="col-12 text-end">
+                    <button type="submit" class="btn btn-primary">发布评价</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 搜索框部分 -->
+    <div class="row mb-4">
+        <div class="col-md-6 offset-md-3">
+            <form action="/" method="get" class="d-flex">
+                <input type="text" name="keyword" class="form-control me-2" placeholder="搜索餐厅名字..." th:value="${param.keyword}">
+                <button class="btn btn-outline-primary" type="submit">搜索</button>
+                <a href="/" class="btn btn-outline-secondary ms-2">重置</a>
+            </form>
+        </div>
+    </div>
+
+    <!-- 排序按钮组 -->
+    <div class="row mb-3">
+        <div class="col-md-6 offset-md-3">
+            <span class="text-muted me-2">排序：</span>
+            <!-- 点击后网址会变成 /?orderBy=idDesc -->
+            <a th:href="@{/(orderBy='idDesc', keyword=${param.keyword})}" class="btn btn-sm btn-light">最新发布</a>
+            <!-- 点击后网址会变成 /?orderBy=scoreDesc -->
+            <a th:href="@{/(orderBy='scoreDesc', keyword=${param.keyword})}" class="btn btn-sm btn-light">评分最高</a>
+            <a th:href="@{/(orderBy='idAsc', keyword=${param.keyword})}" class="btn btn-sm btn-light">最早发布</a>
+        </div>
+    </div>
+
+    <!-- 2. 展示部分：循环显示数据库里的内容 -->
+    <div class="row">
+        <!-- 下面这行 th:each 是 Thymeleaf 的语法，相当于 Java 的 for 循环 -->
+        <div class="col-md-4" th:each="r : ${reviews}">
+            <div class="card review-card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title text-primary" th:text="${r.restaurantName}">餐厅名</h5>
+                    <p class="small text-secondary">
+                        发布者：<span th:text="${r.username != null ? r.username : '匿名用户'}">张三</span>
+                    </p>
+
+                    <h6 class="card-subtitle mb-2 text-warning">
+                       <span th:each="i : ${#numbers.sequence(1, r.score)}">⭐</span>
+                    </h6>
+                    <p class="card-text text-muted" th:text="${r.content}">这里是点评内容</p>
+
+                    <div class="mb-3">
+                        <small class="text-muted">
+                            发布于：<span th:text="${#temporals.format(r.createdAt, 'yyyy-MM-dd HH:mm')}">2024-01-01</span>
+                        </small>
+                    </div>
+
+                    <div class="text-end" th:if="${session.user != null and session.user.id == r.userId}">
+                        <a th:href="@{'/edit/' + ${r.id}}" class="btn btn-sm btn-outline-primary">编辑</a>
+                        <a th:href="@{'/delete/' + ${r.id}}" class="btn btn-sm btn-outline-danger">删除</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 如果没有评价时的提示 -->
+    <div th:if="${#lists.isEmpty(reviews)}" class="text-center mt-5 text-muted">
+        <p>还没有人评价，快来抢沙发吧！</p>
+    </div>
+
+    <!-- ================== 分页控制条 开始 (加在这里) ================== -->
+    <div class="d-flex justify-content-center mt-5 mb-5">
+        <nav>
+            <ul class="pagination">
+                <!-- 上一页 -->
+                <li class="page-item" th:classappend="${currentPage <= 1} ? 'disabled'">
+                    <a class="page-link" th:href="@{/(page=${currentPage - 1}, keyword=${param.keyword}, orderBy=${param.orderBy})}">上一页</a>
+                </li>
+
+                <!-- 页码显示 -->
+                <li class="page-item disabled">
+                    <span class="page-link text-dark">第 <span th:text="${currentPage}">1</span> 页</span>
+                </li>
+
+                <!-- 下一页 -->
+                <li class="page-item">
+                    <a class="page-link" th:href="@{/(page=${currentPage + 1}, keyword=${param.keyword}, orderBy=${param.orderBy})}">下一页</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+    <!-- ================== 分页控制条 结束 ================== -->
+</div>
+
+</body>
+</html>

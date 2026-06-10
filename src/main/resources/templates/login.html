@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>用户登录 - 神王外卖点评</title>
+  <!-- 引入 Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background-color: #f8f9fa; }
+    .login-container { margin-top: 100px; }
+  </style>
+</head>
+<body>
+
+<div class="container login-container">
+  <div class="row justify-content-center">
+    <div class="col-md-4">
+      <div class="card shadow border-0">
+        <div class="card-body p-4">
+          <h3 class="text-center mb-4">欢迎回来</h3>
+
+          <!-- 登录表单 -->
+          <!-- action="/login" 对应 UserController 里的 @PostMapping("/login") -->
+          <form action="/login" method="post">
+
+            <!-- 错误提示：当登录失败跳转回来带 ?error 参数时显示 -->
+            <div th:if="${param.error}" class="alert alert-danger p-2 small text-center" role="alert">
+              用户名或密码不正确
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">用户名</label>
+              <input type="text" name="username" class="form-control" placeholder="请输入用户名" required>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">密码</label>
+              <input type="password" name="password" class="form-control" placeholder="请输入密码" required>
+            </div>
+
+            <!-- 登录按钮 -->
+            <div class="d-grid gap-2 mt-4">
+              <button type="submit" class="btn btn-primary">登录</button>
+            </div>
+
+            <hr>
+
+            <p class="text-center mb-0">
+              还没有账号？<a href="/register" class="text-decoration-none">立即注册</a>
+            </p>
+            <p class="text-center mt-2">
+              <a href="/" class="text-muted small text-decoration-none">← 返回首页</a>
+            </p>
+          </form>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
