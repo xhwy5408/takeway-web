@@ -33,6 +33,20 @@
         <p class="author">{{ r.username || '匿名用户' }}</p>
         <p class="stars">{{ '★'.repeat(r.score) }}{{ '☆'.repeat(5 - r.score) }}</p>
         <p>{{ r.content }}</p>
+
+        <!-- AI 分析结果 -->
+        <div v-if="r.sentiment || r.tags || r.aiSummary" class="ai-analysis">
+          <p v-if="r.aiSummary" class="ai-summary">🤖 {{ r.aiSummary }}</p>
+          <div class="ai-meta">
+            <span v-if="r.sentiment" class="sentiment-badge" :class="sentimentClass(r.sentiment)">
+              {{ r.sentiment }}
+            </span>
+            <span v-if="r.tags" class="tag-list">
+              <span v-for="tag in parseTags(r.tags)" :key="tag" class="tag-chip">{{ tag }}</span>
+            </span>
+          </div>
+        </div>
+
         <small>{{ formatDate(r.createdAt) }}</small>
         <div v-if="user?.id === r.userId" class="actions">
           <button @click="deleteReview(r.id)">删除</button>
@@ -86,10 +100,24 @@ export default {
 
     const formatDate = (d) => d ? new Date(d).toLocaleString('zh-CN') : ''
 
+    // AI 分析相关辅助方法
+    const parseTags = (tags) => {
+      if (!tags) return []
+      return tags.split(',').map(t => t.trim()).filter(Boolean)
+    }
+
+    const sentimentClass = (sentiment) => {
+      if (!sentiment) return ''
+      if (sentiment.includes('正面')) return 'sentiment-positive'
+      if (sentiment.includes('负面')) return 'sentiment-negative'
+      return 'sentiment-neutral'
+    }
+
     onMounted(loadReviews)
 
     return { reviews, keyword, orderBy, currentPage, totalPages, form,
-             loadReviews, search, setSort, goPage, submitReview, deleteReview, formatDate }
+             loadReviews, search, setSort, goPage, submitReview, deleteReview,
+             formatDate, parseTags, sentimentClass }
   }
 }
 </script>
@@ -108,4 +136,41 @@ h1 { text-align: center; margin-bottom: 2rem; }
 .actions button { padding: 0.3rem 0.8rem; border: 1px solid #dc3545; color: #dc3545; background: white; border-radius: 4px; cursor: pointer; }
 .pagination { display: flex; justify-content: center; gap: 1rem; align-items: center; margin-top: 2rem; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+
+/* AI 分析 */
+.ai-analysis {
+  margin-top: 0.8rem;
+  padding-top: 0.8rem;
+  border-top: 1px dashed #e0e0e0;
+}
+.ai-summary {
+  font-size: 0.85rem;
+  color: #666;
+  font-style: italic;
+  margin: 0 0 0.5rem;
+}
+.ai-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+.sentiment-badge {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.sentiment-positive { background: #d4edda; color: #155724; }
+.sentiment-neutral  { background: #e2e3e5; color: #383d41; }
+.sentiment-negative { background: #f8d7da; color: #721c24; }
+.tag-chip {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  background: #e8f0fe;
+  color: #1967d2;
+}
 </style>

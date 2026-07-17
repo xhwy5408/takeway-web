@@ -42,6 +42,8 @@ services:
       DB_PASSWORD: wang0613
       CACHE_TYPE: redis
       REDIS_HOST: redis
+      AI_API_KEY: ${AI_API_KEY:-sk-your-api-key-here}
+      AI_BASE_URL: ${AI_BASE_URL:-https://api.deepseek.com/v1}
 
 volumes:
   mysql-data:

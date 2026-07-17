@@ -106,6 +106,25 @@
                     </h6>
                     <p class="card-text text-muted" th:text="${r.content}">这里是点评内容</p>
 
+                    <!-- AI 分析结果 -->
+                    <div th:if="${r.sentiment != null or r.tags != null or r.aiSummary != null}"
+                         style="border-top:1px dashed #ddd; margin-top:12px; padding-top:10px;">
+                        <p th:if="${r.aiSummary != null}"
+                           style="font-size:0.85rem; color:#666; font-style:italic; margin:0 0 6px;">
+                            🤖 <span th:text="${r.aiSummary}"></span>
+                        </p>
+                        <div style="display:flex; flex-wrap:wrap; gap:4px; align-items:center;">
+                            <span th:if="${r.sentiment != null}"
+                                  style="display:inline-block; padding:1px 8px; border-radius:10px; font-size:0.75rem; font-weight:600;"
+                                  th:styleappend="${r.sentiment.contains('正面') ? 'background:#d4edda;color:#155724' : (r.sentiment.contains('负面') ? 'background:#f8d7da;color:#721c24' : 'background:#e2e3e5;color:#383d41')}"
+                                  th:text="${r.sentiment}"></span>
+                            <span th:if="${r.tags != null}"
+                                  th:each="tag : ${#strings.arraySplit(r.tags, ',')}"
+                                  style="display:inline-block;padding:1px 6px;border-radius:8px;font-size:0.75rem;background:#e8f0fe;color:#1967d2;"
+                                  th:text="${tag}"></span>
+                        </div>
+                    </div>
+
                     <div class="mb-3">
                         <small class="text-muted">
                             发布于：<span th:text="${#temporals.format(r.createdAt, 'yyyy-MM-dd HH:mm')}">2024-01-01</span>

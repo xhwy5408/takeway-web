@@ -15,5 +15,8 @@ CREATE TABLE reviews (
     content TEXT,
     user_id INT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    sentiment VARCHAR(10) DEFAULT NULL,
+    tags VARCHAR(500) DEFAULT NULL,
+    ai_summary VARCHAR(500) DEFAULT NULL,
     FOREIGN KEY (user_id) REFERENCES users(id)
 );

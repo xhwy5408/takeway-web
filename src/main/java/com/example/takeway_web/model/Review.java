@@ -22,6 +22,15 @@ public class Review {
     @TableField(exist = false)
     private String username;
 
+    /** AI 情感分析：正面 / 中性 / 负面 */
+    private String sentiment;
+
+    /** AI 提取的关键词标签，以逗号分隔存储 */
+    private String tags;
+
+    /** AI 生成的一句话摘要 */
+    private String aiSummary;
+
     public Review() {}
 
     public Review(Integer id, String restaurantName, Integer score, String content,
@@ -56,4 +65,13 @@ public class Review {
 
     public String getUsername() { return username; }
     public void setUsername(String username) { this.username = username; }
+
+    public String getSentiment() { return sentiment; }
+    public void setSentiment(String sentiment) { this.sentiment = sentiment; }
+
+    public String getTags() { return tags; }
+    public void setTags(String tags) { this.tags = tags; }
+
+    public String getAiSummary() { return aiSummary; }
+    public void setAiSummary(String aiSummary) { this.aiSummary = aiSummary; }
 }
